@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Detection Results{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2>📊 Detection Results</h2>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4 class="mb-0">Account Analysis</h4>
+            </div>
+            <div class="card-body">
+                {% if result.prediction == 'Real' %}
+                    <div class="alert alert-success">
+                        <h4>✅ Genuine Account</h4>
+                        <p>This account appears to be authentic with <strong>{{ result.confidence }}% confidence</strong>.</p>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <h4>⚠️ Suspicious Account Detected</h4>
+                        <p>This account is classified as <strong>{{ result.prediction }}</strong> with <strong>{{ result.confidence }}% confidence</strong>.</p>
+                    </div>
+                {% endif %}
+
+                <h5>Probability Breakdown:</h5>
+                <div class="progress mb-2" style="height: 25px;">
+                    <div class="progress-bar bg-success" style="width: {{ result.probabilities.Real }}%">
+                        Real: {{ result.probabilities.Real }}%
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 25px;">
+                    <div class="progress-bar bg-warning" style="width: {{ result.probabilities.Bot }}%">
+                        Bot: {{ result.probabilities.Bot }}%
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 25px;">
+                    <div class="progress-bar bg-danger" style="width: {{ result.probabilities.Scam }}%">
+                        Scam: {{ result.probabilities.Scam }}%
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 25px;">
+                    <div class="progress-bar bg-info" style="width: {{ result.probabilities.Spam }}%">
+                        Spam: {{ result.probabilities.Spam }}%
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h5>Account Details:</h5>
+                    <table class="table table-bordered">
+                        <tr><td>Followers</td><td>{{ account_data.followers }}</td></tr>
+                        <tr><td>Following</td><td>{{ account_data.following }}</td></tr>
+                        <tr><td>Posts</td><td>{{ account_data.posts }}</td></tr>
+                        <tr><td>Follower/Following Ratio</td><td>{{ "%.2f"|format(account_data.following_followers_ratio) }}</td></tr>
+                    </table>
+                </div>
+
+                <div class="mt-4">
+                    {% if result.prediction != 'Real' %}
+                        <a href="{{ url_for('report_account') }}" class="btn btn-danger">🚨 Report This Account</a>
+                    {% endif %}
+                    <a href="{{ url_for('detect') }}" class="btn btn-outline-primary">🔍 Analyze Another Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

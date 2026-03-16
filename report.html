@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Report Fake Account{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2>🚨 Report Suspicious Account</h2>
+        
+        {% if success %}
+            <div class="alert alert-success">
+                <h4>✅ Report Submitted Successfully!</h4>
+                <p>Your report has been recorded (ID: #{{ report_id }}). Our team will review it shortly.</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Return Home</a>
+            </div>
+        {% else %}
+            {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" class="mt-4">
+                <div class="mb-3">
+                    <label class="form-label">Username/Profile URL</label>
+                    <input type="text" class="form-control" name="username" required 
+                           placeholder="e.g., @suspicious_user or https://instagram.com/user">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Platform</label>
+                    <select class="form-select" name="platform">
+                        <option value="instagram">Instagram</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="twitter">Twitter</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Reason for Reporting</label>
+                    <select class="form-select" name="reason">
+                        <option value="fake_profile">Fake Profile</option>
+                        <option value="spam">Spam Account</option>
+                        <option value="scam">Scam/Fraud</option>
+                        <option value="impersonation">Impersonation</option>
+                        <option value="harassment">Harassment</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" name="description" rows="4" 
+                              placeholder="Please provide detailed information about why you believe this account is fake..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Evidence (Optional)</label>
+                    <textarea class="form-control" name="evidence" rows="3" 
+                              placeholder="Any links, screenshots, or additional evidence..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Your Email (Optional)</label>
+                    <input type="email" class="form-control" name="reporter_email" 
+                           placeholder="For follow-up communication">
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-lg">Submit Report</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

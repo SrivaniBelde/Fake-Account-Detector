@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>👨‍💼 Admin Dashboard</h2>
+        
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h4>{{ total_reports }}</h4>
+                        <p>Total Reports</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if total_reports == 0 %}
+            <div class="alert alert-info mt-4">
+                <h4>No reports yet</h4>
+                <p>When users report suspicious accounts, they will appear here.</p>
+            </div>
+        {% else %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Recent Reports</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Platform</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reports %}
+                                <tr>
+                                    <td>#{{ loop.index }}</td>
+                                    <td>{{ report.username }}</td>
+                                    <td>{{ report.platform }}</td>
+                                    <td>{{ report.reason }}</td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ report.status }}</span>
+                                    </td>
+                                    <td>{{ report.timestamp }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" 
+                                                onclick="viewReport({{ loop.index0 }})">View</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal for viewing report details -->
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Report Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="reportDetails">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewReport(index) {
+    // This would typically fetch detailed report data
+    const report = {{ reports|tojson }};
+    const detail = report[index];
+    
+    document.getElementById('reportDetails').innerHTML = `
+        <p><strong>Username:</strong> ${detail.username}</p>
+        <p><strong>Platform:</strong> ${detail.platform}</p>
+        <p><strong>Reason:</strong> ${detail.reason}</p>
+        <p><strong>Description:</strong> ${detail.description}</p>
+        <p><strong>Evidence:</strong> ${detail.evidence || 'None provided'}</p>
+        <p><strong>Reporter Email:</strong> ${detail.reporter_email || 'Not provided'}</p>
+        <p><strong>Date:</strong> ${detail.timestamp}</p>
+    `;
+    
+    new bootstrap.Modal(document.getElementById('reportModal')).show();
+}
+</script>
+{% endblock %}
